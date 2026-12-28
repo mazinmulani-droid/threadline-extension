@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Threadline settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <img src="icons/icon48.png" width="40" height="40" alt="">
+      <div>
+        <h1>Threadline</h1>
+        <p class="lede">Lists your prompts beside a ChatGPT conversation. It runs entirely on
+          this computer: no servers, no analytics, and nothing ever leaves your Mac.</p>
+      </div>
+    </header>
+
+    <section aria-labelledby="mode-h">
+      <h2 id="mode-h">How it works</h2>
+      <p class="note always-on">Threadline starts by itself on chatgpt.com. To hide it on a tab, click its
+        toolbar icon; click again to show it.</p>
+      <label class="setting" for="scan">
+        <span class="setting-text">
+          <span class="setting-name">Load the whole chat in the background</span>
+          <span class="setting-help" id="scan-help">ChatGPT downloads long chats in parts and shows only a few
+            messages at a time. With this on, Threadline opens the same chat invisibly inside this tab, lets
+            ChatGPT load it there, and lists every prompt, while you keep using the chat normally. ChatGPT fetches
+            the chat from its own servers, as it would in a second tab. With it off, use "Find earlier prompts" in
+            the list when you need it.</span>
+        </span>
+        <input type="checkbox" id="scan" role="switch" aria-describedby="scan-help">
+      </label>
+      <label class="setting" for="gaps">
+        <span class="setting-text">
+          <span class="setting-name">Keep messages visible while scrolling</span>
+          <span class="setting-help" id="gaps-help">ChatGPT removes messages that are off screen and can show blank
+            space when you scroll fast. With this on, Threadline fills that space with a read-only copy of the
+            message until ChatGPT puts the real one back. It also lets ⌘F find text anywhere in the chat.</span>
+        </span>
+        <input type="checkbox" id="gaps" role="switch" aria-describedby="gaps-help">
+      </label>
+      <label class="setting" for="remember">
+        <span class="setting-text">
+          <span class="setting-name">Remember prompt lists between visits</span>
+          <span class="setting-help" id="remember-help">Keeps each chat's list on this computer so it is complete
+            straight away next time, without loading the chat again. Stores the first 200 characters of each of
+            your prompts (never ChatGPT's answers) for up to 300 chats, in this extension's own storage. Nothing is
+            sent anywhere. Turning this off deletes everything remembered.</span>
+        </span>
+        <input type="checkbox" id="remember" role="switch" aria-describedby="remember-help">
+      </label>
+      <div class="row memory-row">
+        <p class="note" id="memory-count"></p>
+        <button type="button" id="forget">Forget remembered chats</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="perm-h">
+      <h2 id="perm-h">What it can reach</h2>
+      <ul class="reach">
+        <li><span class="reach-name">chatgpt.com</span>
+          <span class="reach-help">To list your prompts and move the conversation. No other website, ever.</span></li>
+        <li><span class="reach-name">Its own settings</span>
+          <span class="reach-help">Panel side, width, position and view, stored in this browser.</span></li>
+        <li><span class="reach-name">Remembered prompt lists</span>
+          <span class="reach-help">Only if "Remember prompt lists" is on: short previews of your prompts, on this computer only.</span></li>
+      </ul>
+      <p class="note">It never reads cookies, sign-in tokens, browsing history or network traffic,
+        and its pages are blocked from contacting the internet.</p>
+    </section>
+
+    <section aria-labelledby="reset-h">
+      <h2 id="reset-h">Panel layout</h2>
+      <div class="row">
+        <p class="note">Put the panel back on the right at its default width and position.</p>
+        <button type="button" id="reset">Reset layout</button>
+      </div>
+      <p class="status" id="reset-status" role="status"></p>
+    </section>
+  </main>
+  <script src="options.js"></script>
+</body>
+</html>

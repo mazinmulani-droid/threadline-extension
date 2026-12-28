@@ -1,0 +1,106 @@
+# Threadline for ChatGPT
+
+A small, private browser extension for **Brave and Chrome** that adds a side panel listing
+every prompt you have sent in the current ChatGPT conversation. Click a prompt to jump to it.
+
+- Free, no account, no subscription, no store listing needed.
+- No servers, no analytics, no network requests, no third-party code.
+- Nothing ever leaves your Mac. Prompt lists are remembered locally if you keep "Remember" on (see below).
+
+Not affiliated with or endorsed by OpenAI. Version 1.8.0. It was called "Prompt Navigator" during
+development. It was renamed because another product already uses that name.
+
+## What it does
+
+| | |
+|---|---|
+| Always on | Runs by itself on chatgpt.com; nothing to click |
+| Prompt list | Every prompt in the conversation, in order, numbered, with a two-line preview |
+| Jump | Click a prompt (or a timeline marker) to go to it; the prompt briefly gets an outline. Works for prompts ChatGPT has unloaded, right after a trackpad flick, and while the chat is still loading |
+| Current position | The prompt you are reading is highlighted as you scroll; the header shows "9 of 30" |
+| The thread | List and timeline share one line with a node per prompt; the part you have read is filled in |
+| Long chats | ChatGPT now keeps only two or three messages in the page and removes the rest while you scroll. Threadline remembers every prompt it has seen, so nothing disappears from the list |
+| Loads the whole chat in the background | ChatGPT downloads long chats in parts. Threadline opens the same chat invisibly inside the tab, lets ChatGPT load it there and lists every prompt, while you keep reading, scrolling, jumping and typing. Your view is never moved. About 8 s for a 21-prompt chat, once; after that the chat is remembered |
+| No blank gaps | ChatGPT removes messages that are off screen and can show blank space when you scroll fast. Threadline fills that space with a read-only copy of the message until ChatGPT puts the real one back. A copy is never shown where it would touch a real message. Bonus: ⌘F finds text anywhere in the chat. Can be turned off in Options |
+| Remembers chats | Each chat's prompt list is kept on this computer, so it is complete straight away next time, with no loading. Prompts sent from another device are picked up automatically. Only the first 200 characters of your prompts, never the answers. Up to 300 chats; turn off or forget them all in Options. Temporary Chats are never remembered |
+| Live updates | Every prompt you send appears at once, numbered and clickable, also while its answer is streaming, in a new chat as well as in a long one |
+| Conversation switches | The list switches with the chat, also within the same tab. ChatGPT keeps the previous chat hidden in the page; only the chat in the address bar is listed |
+| Edited prompts | The list follows the branch you are viewing and shows "version 2/3" on edited prompts |
+| Image prompts | Image-only prompts are listed as "Image prompt"; text prompts with an image say "with image" |
+| Compact timeline | A thin rail of markers; tick length hints at prompt length; hover a marker to preview it |
+| Search | Filter prompts by text; Enter jumps to the first match; Esc or × clears |
+| Collapse, resize, move | Collapse to a small button; drag the inner edge to resize; drag the header to move (double-click resets); ⇆ switches sides |
+| Theme | Follows ChatGPT's light or dark theme automatically |
+| Never in the way | The list shows beside the conversation only when there is room. Otherwise it becomes the compact rail, then a 10 px strip at the edge that widens on hover |
+
+## Install in Brave
+
+1. Open `brave://extensions` and turn on **Developer mode** (top right).
+2. If an older version (Prompt Navigator) is installed, click **Remove** on its card.
+3. Click **Load unpacked** and choose the **`extension`** folder (in `Desktop/chat ext`, or
+   from unzipping `threadline-1.8.0.zip`).
+4. Pin it: puzzle-piece icon → pin **Threadline**.
+
+Keep the folder where it is: Brave loads the extension from it.
+
+## Use
+
+Open any chat on chatgpt.com: Threadline appears by itself. Click a prompt to jump to it.
+
+- The toolbar icon hides or shows the panel on that tab.
+- Right-click the icon → **Options**:
+  - **Load the whole chat in the background**: on by default.
+  - **Keep messages visible while scrolling**: on by default.
+  - **Remember prompt lists between visits**: on by default. **Forget remembered chats** clears them.
+
+Keyboard: in the list, ↑/↓ move and Enter jumps. In search, Enter jumps to the first match, Esc clears.
+
+## How it works
+
+```
+extension/
+  manifest.json   Manifest V3: host chatgpt.com only, scripting, storage
+  background.js   Event-driven service worker: toolbar hide/show
+  content.js      Finds prompts, remembers them, draws the panel (closed Shadow DOM)
+  options.html/.js/.css   Settings and a plain-language access summary
+  icons/          Generated by tools/make_icons.py
+DESIGN.md         Design system (tokens, components, rules) in the open DESIGN.md format
+tests/            Mock ChatGPT page (three markups) and automated tests (not shipped)
+tools/            Local server, headless test runner, screenshot tool, icon generator (not shipped)
+```
+
+- Prompts are found by ChatGPT's data attributes, never by CSS class names. Three markups are
+  supported, all seen on chatgpt.com in December 2026:
+  - the current app (`data-turn-key`, `data-user-message-bubble`; virtualized)
+  - the earlier app (`data-turn`, `data-message-author-role`)
+  - the signed-out page (`data-message-role`)
+- Each prompt is remembered with its position in the scroll area. ChatGPT keeps unloaded turns
+  as empty space of the same height, so these positions stay valid. That is what lets the list
+  stay complete and jumps reach unloaded prompts.
+- One `MutationObserver` watches for changes. Updates are debounced (200 ms, at most every
+  800 ms while an answer streams), ignore typing in the message box, and pause while the tab is
+  in the background.
+- The current prompt is found by a binary search over prompt positions, once per animation
+  frame while you scroll.
+
+See [DESIGN.md](DESIGN.md), [SECURITY.md](SECURITY.md) and [TESTING.md](TESTING.md).
+
+## Develop and test
+
+```bash
+node tools/serve.js
+```
+
+```bash
+node tools/run-tests-headless.mjs
+```
+
+The second command runs all tests in headless Brave against the mock page in its three markups.
+To review every panel state visually:
+
+```bash
+node tools/screenshots.mjs screenshots
+```
+
+After editing files in `extension/`, click the reload icon on the extension's card in
+`brave://extensions`, then reload ChatGPT.

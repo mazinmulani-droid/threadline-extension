@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock ChatGPT (test page)</title>
+<!--
+  Test page only. Reproduces the DOM hooks Prompt Navigator relies on, as observed on
+  chatgpt.com: data-turn / data-turn-id / data-message-author-role / data-message-id,
+  a hidden "You said:" heading, an inner overflow scroller, a sticky header, a composer
+  form, SPA navigation, lazily mounted turns, version counters and light/dark themes.
+-->
+<style>
+  html, body { margin: 0; height: 100%; font: 15px/1.6 -apple-system, system-ui, sans-serif; }
+  body { background: #ffffff; color: #0d0d0d; }
+  body.dark-bg { background: #212121; color: #ececec; }
+  #app { display: flex; height: 100vh; }
+  #sidebar { width: 260px; flex: none; background: #f9f9f9; border-right: 1px solid #eee; padding: 12px; box-sizing: border-box; }
+  body.dark-bg #sidebar { background: #181818; border-color: #333; }
+  main { flex: 1; display: flex; flex-direction: column; position: relative; min-width: 0; }
+  #page-header { position: absolute; top: 0; left: 0; right: 0; height: 52px; display: flex; align-items: center; padding: 0 16px; background: inherit; z-index: 10; border-bottom: 1px solid rgba(0,0,0,.05); }
+  #scroller { flex: 1; overflow-y: auto; }
+  #thread { max-width: 768px; margin: 0 auto; padding: 60px 24px 40px; }
+  article { padding: 16px 0; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  [data-message-author-role="user"] { display: flex; justify-content: flex-end; }
+  .bubble { background: #f1f1f1; border-radius: 18px; padding: 10px 16px; max-width: 70%; white-space: pre-wrap; }
+  body.dark-bg .bubble { background: #303030; }
+  .branch { display: flex; justify-content: flex-end; gap: 6px; font-size: 12px; color: #888; }
+  #composer-wrap { padding: 12px 24px 20px; }
+  form { max-width: 768px; margin: 0 auto; border: 1px solid #ddd; border-radius: 26px; padding: 12px 18px; min-height: 52px; box-sizing: border-box; }
+  #prompt-textarea { outline: none; min-height: 24px; }
+  /* Signed-out build: the window scrolls, header is fixed, transcript is an <ol> of <li>. */
+  html.mweb #app { height: auto; min-height: 100vh; }
+  html.mweb #scroller { overflow: visible; }
+  html.mweb #page-header { position: fixed; left: 260px; right: 0; }
+  html.mweb #composer-wrap { position: sticky; bottom: 0; background: inherit; }
+  html.mweb ol#thread { list-style: none; }
+  html.mweb li[data-message-role] { padding: 16px 0; }
+  html.mweb li[data-message-role="user"] { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  html.mweb button.bubble { border: 0; font: inherit; color: inherit; text-align: left; }
+  html.mweb button.bubble p { margin: 0; }
+  html.mweb [data-user-message-actions] button { font-size: 12px; color: #888; background: none; border: 0; }
+  /* Current app: turns are blocks inside a full-height container; text in [data-user-message-bubble]. */
+  html.virtual [data-turn-key] { padding: 16px 0; }
+  html.virtual .user-block { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  html.virtual .bubble div { white-space: pre-wrap; }
+  img.att { width: 160px; height: 100px; background: #c9d3ff; border-radius: 12px; display: block; margin-left: auto; }
+</style>
+</head>
+<body>
+<div id="app">
+  <nav id="sidebar" aria-label="Chat history"><div>Sidebar</div></nav>
+  <main>
+    <header id="page-header">Mock ChatGPT</header>
+    <div id="scroller"><div id="thread"></div></div>
+    <div id="composer-wrap">
+      <form><div id="prompt-textarea" contenteditable="true"></div></form>
+    </div>
+  </main>
+</div>
+<script src="/tests/mock-chatgpt.js"></script>
+<script src="/tests/chrome-shim.js"></script>
+<script src="/extension/content.js"></script>
+<script src="/tests/run-tests.js"></script>
+</body>
+</html>
